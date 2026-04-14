@@ -1,0 +1,32 @@
+{
+  "id": "android-settings-search",
+  "name": "Android Settings Search Smoke",
+  "target": "android",
+  "mode": "dsl",
+  "instruction": "Open Android Settings and verify Wi-Fi is visible.",
+  "config": {
+    "adb_path": "adb"
+  },
+  "steps": [
+    {
+      "kind": "dsl",
+      "action": "open_app",
+      "params": {
+        "package": "com.android.settings"
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "type": "android_text_contains",
+      "params": {
+        "text": "Wi-Fi"
+      },
+      "required": true,
+      "fallback_to_model_judge": true
+    }
+  ],
+  "artifacts": {
+    "root": "test_runs"
+  }
+}

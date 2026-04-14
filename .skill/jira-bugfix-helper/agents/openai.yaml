@@ -1,0 +1,4 @@
+interface:
+  display_name: "Jira Bugfix Helper"
+  short_description: "Fix Jira bugs first, then wait for submit confirmation"
+  default_prompt: "Use $jira-bugfix-helper to analyze a Jira bug, locate and fix the code first, then stop before commit/push/comment until I explicitly confirm the next step."

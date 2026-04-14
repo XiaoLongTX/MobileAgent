@@ -1,0 +1,28 @@
+skills:
+  - name: project-bootstrap-init
+    source_root: ".ai-bootstrap/company-skills"
+    source_path: "common/project-bootstrap-init"
+    installed_path: ".skill/project-bootstrap-init"
+    installed_at: "2026-04-14T11:35:45+0800"
+    synced_at: "2026-04-14T11:35:45+0800"
+    source_commit: "d5708510bd207c84a0c7e7fb163ed840bfa1e831"
+    installed_commit: "d5708510bd207c84a0c7e7fb163ed840bfa1e831"
+    local_modified: false
+  - name: code-structure-finder
+    source_root: ".ai-bootstrap/company-skills"
+    source_path: "common/code-structure-finder"
+    installed_path: ".skill/code-structure-finder"
+    installed_at: "2026-04-14T11:35:45+0800"
+    synced_at: "2026-04-14T11:35:45+0800"
+    source_commit: "d5708510bd207c84a0c7e7fb163ed840bfa1e831"
+    installed_commit: "d5708510bd207c84a0c7e7fb163ed840bfa1e831"
+    local_modified: false
+  - name: jira-bugfix-helper
+    source_root: ".ai-bootstrap/company-skills"
+    source_path: "common/jira-bugfix-helper"
+    installed_path: ".skill/jira-bugfix-helper"
+    installed_at: "2026-04-14T11:35:45+0800"
+    synced_at: "2026-04-14T11:35:45+0800"
+    source_commit: "d5708510bd207c84a0c7e7fb163ed840bfa1e831"
+    installed_commit: "d5708510bd207c84a0c7e7fb163ed840bfa1e831"
+    local_modified: false

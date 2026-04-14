@@ -1,7 +1,10 @@
 # Byte-compiled / optimized / DLL files
 __pycache__/
+.pytest_cache/
+.mypy_cache/
 
 # custom
 **/screenshot/*
 **/temp/*
 logs/*
+test_runs/*

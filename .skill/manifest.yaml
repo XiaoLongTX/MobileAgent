@@ -1,0 +1,7 @@
+enabled_skills:
+  - name: project-bootstrap-init
+    source: common/project-bootstrap-init
+  - name: code-structure-finder
+    source: common/code-structure-finder
+  - name: jira-bugfix-helper
+    source: common/jira-bugfix-helper

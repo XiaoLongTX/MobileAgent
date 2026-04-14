@@ -1,0 +1,18 @@
+project_name: MobileAgent
+primary_stack: backend
+generated_at: "2026-04-14T11:35:45+0800"
+detected_signals:
+  - "README.md"
+  - "agent_test_platform/cli.py"
+  - "agent_test_platform/runner/engine.py"
+  - "Mobile-Agent-v3.5/README.md"
+  - "Mobile-Agent-v3.5/android_world_v3.5/pyproject.toml"
+  - "requirements.txt"
+recommended_entry_files:
+  - "README.md"
+  - "doc/CODE_STRUCTURE.md"
+  - "doc/modules/test-platform.md"
+  - "agent_test_platform/cli.py"
+  - "agent_test_platform/runner/engine.py"
+  - "agent_test_platform/platforms/android.py"
+  - "agent_test_platform/platforms/web.py"
