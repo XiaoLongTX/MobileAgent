@@ -1,4 +1,4 @@
-"""Unified mobile app and web automation testing platform."""
+"""Unified mobile app automation testing platform."""
 
 from .types import AssertionSpec, StepSpec, TestCase
 from .tool_adapter import ToolAdapter

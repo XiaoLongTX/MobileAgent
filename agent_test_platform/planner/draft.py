@@ -18,66 +18,45 @@ def _split_ticket(text: str) -> list[str]:
 
 
 def _guess_target(text: str) -> str:
-    lowered = text.lower()
-    if any(token in lowered for token in ["http://", "https://", "网页", "web", "浏览器", "url", "页面"]):
-        return "web"
     return "android"
-
-
-def _extract_url(text: str) -> str:
-    match = re.search(r"https?://[^\s]+", text)
-    return match.group(0) if match else ""
-
 
 def _heuristic_steps(target: str, chunks: list[str]) -> tuple[list[StepSpec], list[AssertionSpec]]:
     steps: list[StepSpec] = []
     assertions: list[AssertionSpec] = []
     for chunk in chunks:
         lowered = chunk.lower()
-        if target == "web" and ("http://" in lowered or "https://" in lowered or "打开" in chunk and "页面" in chunk):
-            url = _extract_url(chunk)
-            if url:
-                steps.append(StepSpec(kind="dsl", action="navigate", params={"url": url}, name="open-page"))
-                continue
+        if "设置" in chunk and any(token in chunk for token in ["打开", "进入", "启动"]):
+            steps.append(
+                StepSpec(
+                    kind="dsl",
+                    action="open_app",
+                    params={"package": "com.android.settings"},
+                    name="open-settings",
+                )
+            )
+            continue
         if any(token in chunk for token in ["点击", "点开", "打开"]) and '"' in chunk:
             quoted = re.findall(r'"([^"]+)"', chunk)
             if target == "android" and quoted:
                 steps.append(StepSpec(kind="dsl", action="tap_text", params={"text": quoted[0]}, name="tap-text"))
                 continue
-            if target == "web" and quoted:
-                steps.append(StepSpec(kind="ai", instruction=chunk, max_iterations=4, name="click-ui"))
-                continue
         if any(token in chunk for token in ["输入", "搜索", "填写"]):
             quoted = re.findall(r'"([^"]+)"', chunk)
             if quoted:
-                if target == "android":
-                    steps.append(StepSpec(kind="dsl", action="type_text", params={"text": quoted[0]}, name="type-text"))
-                else:
-                    steps.append(StepSpec(kind="ai", instruction=chunk, max_iterations=4, name="type-ui"))
+                steps.append(StepSpec(kind="dsl", action="type_text", params={"text": quoted[0]}, name="type-text"))
                 continue
         if any(token in chunk for token in ["显示", "出现", "看到", "包含", "跳转", "进入", "校验", "验证"]):
             quoted = re.findall(r'"([^"]+)"', chunk)
             if quoted:
-                if target == "android":
-                    assertions.append(
-                        AssertionSpec(
-                            type="android_text_contains",
-                            params={"text": quoted[0]},
-                            required=True,
-                            fallback_to_model_judge=True,
-                            description=chunk,
-                        )
+                assertions.append(
+                    AssertionSpec(
+                        type="android_text_contains",
+                        params={"text": quoted[0]},
+                        required=True,
+                        fallback_to_model_judge=True,
+                        description=chunk,
                     )
-                else:
-                    assertions.append(
-                        AssertionSpec(
-                            type="web_text_contains",
-                            params={"text": quoted[0]},
-                            required=True,
-                            fallback_to_model_judge=True,
-                            description=chunk,
-                        )
-                    )
+                )
                 continue
         steps.append(StepSpec(kind="ai", instruction=chunk, max_iterations=6, name="ai-step"))
     return steps, assertions
@@ -170,13 +149,8 @@ def promote_trace_to_case(trace_path: str | Path, case_id: str, case_name: str =
                 )
             elif action == "type_text":
                 promoted_steps.append(StepSpec(kind="dsl", action="type_text", params=item.get("params", {}), name="promoted-type"))
-        elif target == "web":
-            selector = (locator or {}).get("selector")
-            if selector and action in {"click_label", "click_selector"}:
-                promoted_steps.append(StepSpec(kind="dsl", action="click_selector", params={"selector": selector}, name="promoted-click"))
-            elif selector and action in {"type_label", "type_selector"}:
-                params = {"selector": selector, "text": item.get("params", {}).get("text", "")}
-                promoted_steps.append(StepSpec(kind="dsl", action="type_selector", params=params, name="promoted-type"))
+        else:
+            raise ValueError(f"Trace promotion is only supported for Android traces in mobile_only branch: {target}")
 
     if payload.get("final_observation"):
         observation = payload["final_observation"]
@@ -190,17 +164,6 @@ def promote_trace_to_case(trace_path: str | Path, case_id: str, case_name: str =
                     description="Promoted from final observation",
                 )
             )
-        if target == "web" and observation.get("title"):
-            promoted_assertions.append(
-                AssertionSpec(
-                    type="web_title_contains",
-                    params={"text": observation["title"]},
-                    required=False,
-                    fallback_to_model_judge=True,
-                    description="Promoted from final page title",
-                )
-            )
-
     return TestCase(
         id=case_id,
         name=case_name or case_id,

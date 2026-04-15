@@ -155,7 +155,7 @@ class ToolAdapter:
             name="run_test_case",
             title="Run Test Case",
             description=(
-                "Run a saved case file or an inline case object. "
+                "Run a saved mobile-app case file or an inline case object. "
                 "Provide either case_path or case."
             ),
             input_schema={
@@ -200,7 +200,7 @@ class ToolAdapter:
             name="draft_case_from_ticket",
             title="Draft Case From Ticket",
             description=(
-                "Convert a bug ticket or natural-language test description into "
+                "Convert a mobile-app bug ticket or natural-language test description into "
                 "a draft DSL or hybrid case. Save to output_path if provided."
             ),
             input_schema={

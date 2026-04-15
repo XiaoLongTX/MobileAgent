@@ -16,7 +16,7 @@ def _default_case_id(text: str) -> str:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Unified mobile app and web automation testing platform")
+    parser = argparse.ArgumentParser(description="Unified mobile app automation testing platform")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     run_parser = subparsers.add_parser("run", help="Run a test case")
@@ -26,7 +26,7 @@ def build_parser() -> argparse.ArgumentParser:
     draft_parser = subparsers.add_parser("draft-from-ticket", help="Generate a draft test case from a bug ticket")
     draft_parser.add_argument("--text", default="", help="Bug ticket text")
     draft_parser.add_argument("--ticket-file", default="", help="Read bug ticket text from a file")
-    draft_parser.add_argument("--target", default="", choices=["", "android", "web"], help="Optional target override")
+    draft_parser.add_argument("--target", default="", choices=["", "android", "ios"], help="Optional target override")
     draft_parser.add_argument("--case-id", default="", help="Generated case id")
     draft_parser.add_argument("--case-name", default="", help="Generated case name")
     draft_parser.add_argument("--output", default="", help="Where to save the generated case")

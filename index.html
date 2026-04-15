@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Unified MobileAgent Test Platform</title>
+  <title>MobileAgent Mobile-Only Test Platform</title>
   <style>
     :root {
       --bg: #f7f3eb;
@@ -75,8 +75,8 @@
   <main>
     <section class="hero">
       <div class="eyebrow">MobileAgent Refocused</div>
-      <h1>Unified Mobile App / Web Test Platform</h1>
-      <p>这个仓库已经从多代研究型 agent 代码集合，收敛为一个面向测试团队的统一自动化测试平台。当前主线实现位于 <code>agent_test_platform/</code>，覆盖 Android App 与 Web 页面测试。</p>
+      <h1>Unified Mobile App Test Platform</h1>
+      <p>这个仓库已经从多代研究型 agent 代码集合，收敛为一个面向测试团队的手机客户端自动化测试平台。当前主线实现位于 <code>agent_test_platform/</code>，聚焦 Android App 测试，并保留 iOS 接口骨架。</p>
     </section>
 
     <section class="section">
@@ -92,15 +92,16 @@
     <section class="section">
       <h2>快速开始</h2>
       <pre><code>python -m agent_test_platform draft-from-ticket \
-  --text '打开 https://example.com，登录并验证 "Dashboard" 可见'
+  --target android \
+  --text '打开系统设置，进入 Wi-Fi 页面并验证可以看到 Wi-Fi'
 
 python -m agent_test_platform run \
-  --case test_cases/examples/web_dsl_smoke.json</code></pre>
+  --case test_cases/examples/android_dsl_smoke.json</code></pre>
     </section>
 
     <section class="section">
       <h2>保留运行时</h2>
-      <p><code>Mobile-Agent-v3.5/</code> 仍然保留 Android / Web 相关运行时与参考实现，但它不再是仓库主入口。产品级实现请优先查看根目录 README 和 <code>agent_test_platform/</code>。</p>
+      <p><code>Mobile-Agent-v3.5/</code> 仍然保留 Android 相关运行时与参考实现，但它不再是仓库主入口。产品级实现请优先查看根目录 README 和 <code>agent_test_platform/</code>。</p>
     </section>
   </main>
 </body>

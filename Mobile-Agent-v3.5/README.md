@@ -5,8 +5,6 @@ This directory is no longer the product entry of the repository. It is now kept 
 ## Retained directories
 
 - `mobile_use/`: Android device interaction helpers and GUI-Owl style mobile runtime utilities
-- `browser_use/`: retained browser agent reference implementation
-- `web_benchmark/`: Playwright/browser runtime components used as reference for web automation
 - `android_world_v3.5/`: AndroidWorld evaluation/runtime support
 
 ## Removed directories
@@ -21,6 +19,6 @@ The following subdirectories were intentionally removed from the mainline becaus
 
 The main product code lives in `agent_test_platform/` at the repo root. Use retained files here only when:
 
-- extending Android or Web adapters
+- extending Android adapters
 - borrowing runtime helpers
 - aligning behavior with the existing GUI agent runtime

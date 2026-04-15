@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 
-SUPPORTED_TARGETS = {"android", "ios", "web"}
+SUPPORTED_TARGETS = {"android", "ios"}
 SUPPORTED_MODES = {"dsl", "nl", "hybrid"}
 SUPPORTED_STEP_KINDS = {"dsl", "ai"}
 

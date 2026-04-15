@@ -12,7 +12,7 @@
 
 ```text
 test_cases/
-└── examples/                       # Android / Web / Hybrid 示例用例
+└── examples/                       # Android / Hybrid 示例用例
 
 tests/
 ├── test_assertions.py              # 断言测试

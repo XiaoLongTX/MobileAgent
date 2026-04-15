@@ -1,17 +1,15 @@
-# 统一手机 App / Web 自动化测试平台
+# 统一手机客户端自动化测试平台
 
 这是一个面向测试团队的统一自动化测试平台，主线代码在 `agent_test_platform/`。
 
-为了避免文档混在一起，使用说明已经拆成两份：
+当前仓库只保留手机客户端测试能力，使用说明如下：
 
 - [手机客户端自动化测试指南](./doc/MOBILE_APP_TESTING.md)
-- [Web 自动化测试指南](./doc/WEB_TESTING.md)
 - [Codex / MCP 接入说明](./doc/CODEX_MCP_SETUP.md)
 
 ## 当前支持范围
 
 - Android：已实现，基于 ADB
-- Web：已实现，基于 Playwright
 - iOS：仅保留接口，暂未接入执行链路
 
 ## 平台能力
@@ -37,7 +35,6 @@
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
-python3 -m playwright install chromium
 ```
 
 ## 快速入口
@@ -45,10 +42,6 @@ python3 -m playwright install chromium
 如果你要跑手机客户端测试，请直接看：
 
 - [doc/MOBILE_APP_TESTING.md](./doc/MOBILE_APP_TESTING.md)
-
-如果你要跑 Web 测试，请直接看：
-
-- [doc/WEB_TESTING.md](./doc/WEB_TESTING.md)
 
 如果你要把这个平台挂到 Codex 或其他支持 MCP 的平台，请直接看：
 

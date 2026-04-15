@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import json
 import sys
-from typing import Any, TextIO
+from typing import Any, BinaryIO, TextIO
 
 from .tool_adapter import InvalidArgumentsError, ToolAdapter, ToolAdapterError, UnknownToolError
 
 
-PROTOCOL_VERSION = "2025-06-18"
+SUPPORTED_PROTOCOL_VERSIONS = ("2025-11-25", "2025-06-18")
+PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
 
 
 class MCPServer:
@@ -26,7 +27,11 @@ class MCPServer:
 
         if method == "initialize":
             requested_version = params.get("protocolVersion", PROTOCOL_VERSION)
-            negotiated_version = requested_version if requested_version == PROTOCOL_VERSION else PROTOCOL_VERSION
+            negotiated_version = (
+                requested_version
+                if requested_version in SUPPORTED_PROTOCOL_VERSIONS
+                else PROTOCOL_VERSION
+            )
             return self._result(
                 request_id,
                 {
@@ -85,32 +90,71 @@ class MCPServer:
 
     def serve_forever(
         self,
-        stdin: TextIO | None = None,
-        stdout: TextIO | None = None,
+        stdin: BinaryIO | None = None,
+        stdout: BinaryIO | None = None,
         stderr: TextIO | None = None,
     ) -> int:
-        source = stdin or sys.stdin
-        sink = stdout or sys.stdout
+        source = stdin or sys.stdin.buffer
+        sink = stdout or sys.stdout.buffer
         log = stderr or sys.stderr
 
-        for raw_line in source:
-            line = raw_line.strip()
-            if not line:
-                continue
+        while True:
+            incoming = self._read_message(source)
+            if incoming is None:
+                break
+
+            payload, transport = incoming
             try:
-                message = json.loads(line)
+                message = json.loads(payload)
             except json.JSONDecodeError as exc:
                 response = self._error(None, code=-32700, message=f"Parse error: {exc.msg}")
-                self._write_message(sink, response)
+                self._write_message(sink, response, transport)
                 continue
 
             response = self.handle_message(message)
             if response is not None:
-                self._write_message(sink, response)
+                self._write_message(sink, response, transport)
 
         log.write("MCP server stdin closed, shutting down.\n")
         log.flush()
         return 0
+
+    def _read_message(self, source: BinaryIO) -> tuple[str, str] | None:
+        while True:
+            first_line = source.readline()
+            if not first_line:
+                return None
+
+            if not first_line.strip():
+                continue
+
+            stripped = first_line.lstrip()
+            if stripped.startswith((b"{", b"[")):
+                return first_line.decode("utf-8"), "line"
+
+            headers = self._read_headers(source, first_line)
+            content_length = int(headers.get("content-length", "0"))
+            if content_length <= 0:
+                return first_line.decode("utf-8"), "line"
+
+            payload = source.read(content_length)
+            if not payload:
+                return None
+            return payload.decode("utf-8"), "content-length"
+
+    def _read_headers(self, source: BinaryIO, first_line: bytes) -> dict[str, str]:
+        headers: dict[str, str] = {}
+        line = first_line
+        while line:
+            stripped = line.strip()
+            if not stripped:
+                break
+            name, _, value = stripped.partition(b":")
+            if not _:
+                break
+            headers[name.decode("ascii", "ignore").lower()] = value.decode("utf-8", "ignore").strip()
+            line = source.readline()
+        return headers
 
     def _result(self, request_id: Any, result: dict[str, Any]) -> dict[str, Any]:
         return {
@@ -143,8 +187,13 @@ class MCPServer:
             },
         )
 
-    def _write_message(self, sink: TextIO, payload: dict[str, Any]) -> None:
-        sink.write(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n")
+    def _write_message(self, sink: BinaryIO, payload: dict[str, Any], transport: str) -> None:
+        encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        if transport == "content-length":
+            sink.write(f"Content-Length: {len(encoded)}\r\n\r\n".encode("ascii"))
+            sink.write(encoded)
+        else:
+            sink.write(encoded + b"\n")
         sink.flush()
 
 

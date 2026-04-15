@@ -34,9 +34,9 @@ class ToolAdapterTests(unittest.TestCase):
                 "run_test_case",
                 {
                     "case": {
-                        "id": "inline-web",
-                        "name": "inline-web",
-                        "target": "web",
+                        "id": "inline-android",
+                        "name": "inline-android",
+                        "target": "android",
                         "mode": "dsl",
                         "steps": [],
                         "assertions": [],
@@ -45,7 +45,7 @@ class ToolAdapterTests(unittest.TestCase):
                 },
             )
         self.assertTrue(payload["structuredContent"]["passed"])
-        self.assertEqual(payload["structuredContent"]["case_id"], "inline-web")
+        self.assertEqual(payload["structuredContent"]["case_id"], "inline-android")
 
     def test_run_test_case_requires_exactly_one_case_source(self):
         adapter = ToolAdapter(engine_factory=FakeRunEngine)
@@ -53,11 +53,11 @@ class ToolAdapterTests(unittest.TestCase):
             adapter.call_tool(
                 "run_test_case",
                 {
-                    "case_path": "test_cases/examples/web_dsl_smoke.json",
+                    "case_path": "test_cases/examples/android_dsl_smoke.json",
                     "case": {
-                        "id": "inline-web",
-                        "name": "inline-web",
-                        "target": "web",
+                        "id": "inline-android",
+                        "name": "inline-android",
+                        "target": "android",
                         "mode": "dsl",
                     },
                 },

@@ -15,10 +15,6 @@ class FakeAdapter:
             "package": "com.example.app",
             "activity": "HomeActivity",
             "visible_text": ["Home"],
-            "url": "https://example.com",
-            "title": "Example",
-            "text": "Home",
-            "elements": [{"label": 1, "selector": "#submit", "text": "Submit"}],
         }
         self.last_screenshot_path = ""
 
@@ -34,14 +30,11 @@ class FakeAdapter:
         return str(path)
 
     def execute(self, action: str, params: dict):
-        if self.target == "android":
-            if action == "tap_text" and params["text"] == "Login":
-                self.state["visible_text"] = ["Dashboard"]
-        else:
-            if action in {"click_label", "click_selector"}:
-                self.state["text"] = "Dashboard"
-                self.state["title"] = "Dashboard"
-        return {"matched_node": {"text": params.get("text", ""), "selector": params.get("selector", "#submit")}}
+        if action == "tap":
+            self.state["visible_text"] = ["Dashboard"]
+        if action == "tap_text" and params["text"] in {"Login", "Dashboard"}:
+            self.state["visible_text"] = ["Dashboard"]
+        return {"matched_node": {"text": params.get("text", "")}}
 
     def observe(self) -> dict:
         return dict(self.state)
@@ -57,13 +50,6 @@ class FakePlanner:
     def plan_step(self, target, instruction, observation, history, screenshot_path, final_only=False):
         self.calls += 1
         if self.calls == 1:
-            if target == "web":
-                return {
-                    "summary": "Click submit",
-                    "action": "click_label",
-                    "params": {"action": "click_label", "label": 1},
-                    "raw_response": "",
-                }
             return {
                 "summary": "Tap login",
                 "action": "click",
@@ -98,15 +84,15 @@ class RunnerTests(unittest.TestCase):
             self.assertTrue(payload["passed"])
             self.assertTrue((Path(tmp_dir) / "run" / "result.json").exists())
 
-    def test_run_engine_executes_hybrid_case(self):
+    def test_run_engine_executes_android_hybrid_case(self):
         case = TestCase(
-            id="web-hybrid",
-            name="web-hybrid",
-            target="web",
+            id="android-hybrid",
+            name="android-hybrid",
+            target="android",
             mode="hybrid",
             instruction="Open dashboard",
             steps=[StepSpec(kind="ai", instruction="Open dashboard", max_iterations=3)],
-            assertions=[AssertionSpec(type="web_text_contains", params={"text": "Dashboard"})],
+            assertions=[AssertionSpec(type="android_text_contains", params={"text": "Dashboard"})],
         )
         with tempfile.TemporaryDirectory() as tmp_dir:
             payload = FakeRunEngine(planner=FakePlanner()).run_case(case, Path(tmp_dir) / "run")

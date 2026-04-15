@@ -13,16 +13,13 @@
 ```text
 Mobile-Agent-v3.5/
 ├── mobile_use/                     # Android 设备控制、截图与 VLM 消息构建
-├── browser_use/                    # Web agent 参考实现
-├── web_benchmark/                  # Playwright / Web benchmark 相关组件
 └── android_world_v3.5/             # AndroidWorld 评测与环境能力
 ```
 
 ## 关键入口
 
 - `Mobile-Agent-v3.5/mobile_use/utils.py`
-- `Mobile-Agent-v3.5/browser_use/run_gui_owl_1_5_for_web.py`
-- `Mobile-Agent-v3.5/web_benchmark/browser/playwright/browser_playwright.py`
+- `Mobile-Agent-v3.5/android_world_v3.5`
 
 ## 相关文档
 

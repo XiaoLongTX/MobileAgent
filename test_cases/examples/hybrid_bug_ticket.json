@@ -1,32 +1,31 @@
 {
-  "id": "hybrid-bug-ticket-example",
-  "name": "Hybrid Bug Ticket Example",
-  "target": "web",
+  "id": "android-hybrid-bug-ticket-example",
+  "name": "Android Hybrid Bug Ticket Example",
+  "target": "android",
   "mode": "hybrid",
-  "instruction": "Open the login page, sign in, and verify the dashboard is visible.",
+  "instruction": "打开系统设置，进入网络设置页，并验证页面里可以看到 Wi-Fi 入口。",
   "config": {
-    "web": "https://example.com/login",
-    "headless": true
+    "adb_path": "adb"
   },
   "steps": [
     {
       "kind": "dsl",
-      "action": "navigate",
+      "action": "open_app",
       "params": {
-        "url": "https://example.com/login"
+        "package": "com.android.settings"
       }
     },
     {
       "kind": "ai",
-      "instruction": "Sign in and reach the dashboard.",
+      "instruction": "进入网络设置页面，找到 Wi-Fi 相关入口。",
       "max_iterations": 8
     }
   ],
   "assertions": [
     {
-      "type": "web_text_contains",
+      "type": "android_text_contains",
       "params": {
-        "text": "Dashboard"
+        "text": "Wi-Fi"
       },
       "required": true,
       "fallback_to_model_judge": true

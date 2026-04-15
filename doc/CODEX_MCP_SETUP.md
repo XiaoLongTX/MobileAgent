@@ -28,7 +28,6 @@ python3 -m agent_test_platform.mcp_server
 python3 -m venv .venv
 source .venv/bin/activate
 python3 -m pip install -r requirements.txt
-python3 -m playwright install chromium
 ```
 
 如果你需要 `hybrid`、`nl`、模型补充评审或更强的缺陷单转草稿能力，再补充 LLM 环境变量：
@@ -71,7 +70,7 @@ export AGENT_TEST_PLATFORM_MODEL="your-model-name"
 }
 ```
 
-建议优先使用仓库内 `.venv/bin/python`，这样 Playwright、PyYAML 和后续依赖更稳定。
+建议优先使用仓库内 `.venv/bin/python`，这样 ADB 相关依赖、PyYAML 和后续依赖更稳定。
 
 ## 工具使用建议
 
@@ -122,12 +121,6 @@ export AGENT_TEST_PLATFORM_MODEL="your-model-name"
 
 ## 适合 Codex 的典型工作流
 
-### Web
-
-1. `list_example_cases`
-2. `run_test_case` 跑 `test_cases/examples/web_dsl_smoke.json`
-3. 如果失败，让 Codex 读取 `report.md`、`trace.json`、截图再修 case
-
 ### Android
 
 1. 先确认本机有可用设备：`adb devices`
@@ -145,7 +138,6 @@ export AGENT_TEST_PLATFORM_MODEL="your-model-name"
 ## 注意事项
 
 - Android 执行依赖 ADB 和真实设备或模拟器
-- Web 执行依赖 Playwright 浏览器安装
 - iOS 目前只有接口骨架，不能直接运行
 - `run_test_case` 传参时，`case_path` 和 `case` 二选一
 - `replay_test_result` 依赖历史结果里可追溯到原始 case 文件

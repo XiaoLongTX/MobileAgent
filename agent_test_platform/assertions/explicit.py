@@ -28,23 +28,6 @@ def evaluate_assertions(assertions: list[AssertionSpec], observation: dict[str, 
             text = params["text"]
             passed = _contains(observation.get("activity", ""), text)
             detail = f"Expected activity contains: {text}"
-        elif assertion.type == "web_text_contains":
-            text = params["text"]
-            passed = _contains(observation.get("text", ""), text)
-            detail = f"Expected page text: {text}"
-        elif assertion.type == "web_url_contains":
-            text = params["text"]
-            passed = _contains(observation.get("url", ""), text)
-            detail = f"Expected URL contains: {text}"
-        elif assertion.type == "web_title_contains":
-            text = params["text"]
-            passed = _contains(observation.get("title", ""), text)
-            detail = f"Expected title contains: {text}"
-        elif assertion.type == "web_selector_exists":
-            selector = params["selector"]
-            selectors = {item.get("selector") for item in observation.get("elements", [])}
-            passed = selector in selectors
-            detail = f"Expected selector exists: {selector}"
         elif assertion.type == "file_exists":
             expected = Path(params["path"])
             passed = expected.exists()

@@ -5,7 +5,7 @@ from agent_test_platform.types import AssertionSpec
 
 
 class AssertionTests(unittest.TestCase):
-    def test_explicit_assertions_cover_android_and_web(self):
+    def test_explicit_assertions_cover_android(self):
         observation = {
             "platform": "android",
             "package": "com.android.settings",
@@ -22,22 +22,12 @@ class AssertionTests(unittest.TestCase):
         )
         self.assertTrue(all(item["passed"] for item in results))
 
-    def test_web_assertions_fail_when_expected_content_missing(self):
-        observation = {
-            "platform": "web",
-            "url": "https://example.com/login",
-            "title": "Login Page",
-            "text": "Please sign in",
-            "elements": [{"selector": "#submit"}],
-        }
+    def test_file_exists_assertion(self):
+        observation = {"platform": "android"}
         results = evaluate_assertions(
             [
-                AssertionSpec(type="web_text_contains", params={"text": "dashboard"}),
-                AssertionSpec(type="web_url_contains", params={"text": "login"}),
-                AssertionSpec(type="web_selector_exists", params={"selector": "#submit"}),
+                AssertionSpec(type="file_exists", params={"path": __file__}),
             ],
             observation,
         )
-        self.assertFalse(results[0]["passed"])
-        self.assertTrue(results[1]["passed"])
-        self.assertTrue(results[2]["passed"])
+        self.assertTrue(results[0]["passed"])

@@ -1,3 +1,4 @@
+import io
 import json
 import unittest
 
@@ -34,10 +35,10 @@ class MCPServerTests(unittest.TestCase):
                 "jsonrpc": "2.0",
                 "id": 1,
                 "method": "initialize",
-                "params": {"protocolVersion": "2025-06-18"},
+                "params": {"protocolVersion": "2025-11-25"},
             }
         )
-        self.assertEqual(init_response["result"]["protocolVersion"], "2025-06-18")
+        self.assertEqual(init_response["result"]["protocolVersion"], "2025-11-25")
 
         self.assertIsNone(server.handle_message({"jsonrpc": "2.0", "method": "notifications/initialized"}))
 
@@ -46,7 +47,7 @@ class MCPServerTests(unittest.TestCase):
 
     def test_tools_call_returns_structured_result(self):
         server = MCPServer(adapter=FakeAdapter())
-        server.handle_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}})
+        server.handle_message({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25"}})
         server.handle_message({"jsonrpc": "2.0", "method": "notifications/initialized"})
 
         call_response = server.handle_message(
@@ -64,3 +65,51 @@ class MCPServerTests(unittest.TestCase):
         server = MCPServer(adapter=FakeAdapter())
         response = server.handle_message({"jsonrpc": "2.0", "id": 5, "method": "tools/list"})
         self.assertEqual(response["error"]["code"], -32002)
+
+    def test_initialize_falls_back_to_supported_legacy_version(self):
+        server = MCPServer(adapter=FakeAdapter())
+        init_response = server.handle_message(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2025-06-18"},
+            }
+        )
+        self.assertEqual(init_response["result"]["protocolVersion"], "2025-06-18")
+
+    def test_serve_forever_supports_line_delimited_json(self):
+        server = MCPServer(adapter=FakeAdapter())
+        stdin = io.BytesIO(
+            b'{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25"}}\n'
+        )
+        stdout = io.BytesIO()
+        stderr = io.StringIO()
+
+        server.serve_forever(stdin=stdin, stdout=stdout, stderr=stderr)
+
+        response = json.loads(stdout.getvalue().decode("utf-8").strip())
+        self.assertEqual(response["result"]["protocolVersion"], "2025-11-25")
+
+    def test_serve_forever_supports_content_length_frames(self):
+        server = MCPServer(adapter=FakeAdapter())
+        request = json.dumps(
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {"protocolVersion": "2025-11-25"},
+            },
+            separators=(",", ":"),
+        ).encode("utf-8")
+        stdin = io.BytesIO(f"Content-Length: {len(request)}\r\n\r\n".encode("ascii") + request)
+        stdout = io.BytesIO()
+        stderr = io.StringIO()
+
+        server.serve_forever(stdin=stdin, stdout=stdout, stderr=stderr)
+
+        raw = stdout.getvalue().decode("utf-8")
+        header, payload = raw.split("\r\n\r\n", 1)
+        self.assertIn("Content-Length:", header)
+        response = json.loads(payload)
+        self.assertEqual(response["result"]["protocolVersion"], "2025-11-25")

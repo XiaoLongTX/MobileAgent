@@ -6,16 +6,15 @@ from agent_test_platform.planner import build_case_from_ticket, promote_trace_to
 
 
 class DraftPlannerTests(unittest.TestCase):
-    def test_build_case_from_ticket_creates_hybrid_case(self):
+    def test_build_case_from_ticket_creates_android_case(self):
         ticket = """
-        打开 https://example.com/login 页面
-        输入 "alice@example.com"
-        点击 "Sign in"
-        验证页面显示 "Dashboard"
+        打开设置
+        点击 "网络和互联网"
+        验证页面显示 "Wi-Fi"
         """
-        case = build_case_from_ticket(ticket, case_id="web-login")
-        self.assertEqual(case.target, "web")
-        self.assertEqual(case.mode, "hybrid")
+        case = build_case_from_ticket(ticket, case_id="android-settings")
+        self.assertEqual(case.target, "android")
+        self.assertEqual(case.mode, "dsl")
         self.assertTrue(case.steps)
         self.assertTrue(case.assertions)
 
@@ -25,21 +24,21 @@ class DraftPlannerTests(unittest.TestCase):
             trace_path.write_text(
                 """
                 {
-                  "target": "web",
-                  "instruction": "Open page and sign in",
+                  "target": "android",
+                  "instruction": "Open settings and tap Wi-Fi",
                   "steps": [
                     {
-                      "action": "click_label",
+                      "action": "tap_text",
                       "success": true,
-                      "stable_locator": {"selector": "#login"}
+                      "stable_locator": {"text": "Wi-Fi"}
                     }
                   ],
-                  "final_observation": {"title": "Dashboard"}
+                  "final_observation": {"visible_text": ["Wi-Fi", "Bluetooth"]}
                 }
                 """,
                 encoding="utf-8",
             )
-            case = promote_trace_to_case(trace_path, "promoted-web-login")
+            case = promote_trace_to_case(trace_path, "promoted-android-settings")
             self.assertEqual(case.mode, "dsl")
-            self.assertEqual(case.steps[0].action, "click_selector")
-            self.assertEqual(case.assertions[0].type, "web_title_contains")
+            self.assertEqual(case.steps[0].action, "tap_text")
+            self.assertEqual(case.assertions[0].type, "android_text_contains")

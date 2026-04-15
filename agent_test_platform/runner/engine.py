@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from ..assertions import evaluate_assertions, maybe_run_model_judge
-from ..platforms import AndroidAdapter, IOSAdapter, WebAdapter
+from ..platforms import AndroidAdapter, IOSAdapter
 from ..planner import RuntimePlanner
 from ..reporting import write_markdown_report
 from ..types import StepSpec, TestCase
@@ -18,8 +18,6 @@ class RunEngine:
     def _build_adapter(self, case: TestCase, run_dir: Path):
         if case.target == "android":
             return AndroidAdapter(case.config, run_dir)
-        if case.target == "web":
-            return WebAdapter(case.config, run_dir)
         if case.target == "ios":
             return IOSAdapter(case.config, run_dir)
         raise ValueError(f"Unsupported target: {case.target}")
@@ -200,34 +198,11 @@ class RunEngine:
                 return "wait", {"seconds": params.get("seconds", 2)}
             raise ValueError(f"Unsupported Android AI action: {action}")
 
-        if target == "web":
-            if action == "click_label":
-                return "click_label", {"label": params["label"]}
-            if action == "type_label":
-                return "type_label", {
-                    "label": params["label"],
-                    "text": params["text"],
-                    "press_enter": params.get("press_enter", True),
-                }
-            if action == "select_label":
-                return "select_label", {"label": params["label"], "option": params["option"]}
-            if action == "scroll":
-                return "scroll", {"direction": params["direction"], "amount": params.get("amount", 800)}
-            if action == "navigate":
-                return "navigate", {"url": params["url"]}
-            if action == "go_back":
-                return "go_back", {}
-            if action == "wait":
-                return "wait", {"seconds": params.get("seconds", 2)}
-            raise ValueError(f"Unsupported web AI action: {action}")
-
         raise ValueError(f"Unsupported target: {target}")
 
     def _summarize_observation(self, observation: dict[str, Any]) -> str:
         if observation.get("platform") == "android":
             return f"{observation.get('package', '')} {observation.get('activity', '')}"
-        if observation.get("platform") == "web":
-            return f"{observation.get('title', '')} {observation.get('url', '')}"
         return observation.get("platform", "")
 
     def _extract_locator(self, record: dict[str, Any]) -> dict[str, Any]:
